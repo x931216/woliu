@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>物流管理｜模考練習</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d302d;
+      --muted: #647773;
+      --paper: #fffefa;
+      --canvas: #f5f7f3;
+      --line: #e2e8e1;
+      --green: #23685c;
+      --green-dark: #194f47;
+      --mint: #e8f3ec;
+      --coral: #b94d3b;
+      --coral-pale: #fff0ec;
+      --shadow: 0 16px 48px rgba(32, 63, 54, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.65;
+    }
+
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px max(24px, calc((100vw - 1120px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 250, .88);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+      font-size: 19px;
+    }
+
+    .top-note { color: var(--muted); font-size: 13px; }
+    main { width: min(100% - 40px, 920px); margin: 0 auto; padding: 54px 0 80px; }
+    .intro { margin-bottom: 30px; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.2; letter-spacing: -.04em; }
+    .subtitle { max-width: 660px; margin: 14px 0 0; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; margin: 30px 0 18px; border-bottom: 1px solid var(--line); }
+    .tab {
+      position: relative;
+      padding: 12px 16px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tab[aria-selected="true"] { color: var(--green-dark); }
+    .tab[aria-selected="true"]::after {
+      position: absolute;
+      right: 12px;
+      bottom: -1px;
+      left: 12px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--green);
+      content: "";
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .paper { padding: clamp(22px, 5vw, 38px); border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+    .exam-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+    .exam-card.full-exam { grid-column: 1 / -1; min-height: 82px; background: var(--mint); }
+    .exam-card {
+      display: flex;
+      min-height: 118px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .exam-card:hover { transform: translateY(-2px); border-color: #9abbb0; box-shadow: 0 8px 20px rgba(32, 63, 54, .07); }
+    .exam-card strong { display: block; font-size: 20px; }
+    .exam-card small { color: var(--muted); }
+    .arrow { color: var(--green); font-size: 24px; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+    .section-heading h2 { margin: 0; font-size: 22px; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .button:hover { border-color: #9abbb0; }
+    .button.primary { border-color: var(--green); background: var(--green); color: #fff; }
+    .button.primary:hover { background: var(--green-dark); }
+    .button:disabled { cursor: not-allowed; opacity: .45; }
+
+    .quiz-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+    .quiz-meta { color: var(--muted); font-size: 14px; font-weight: 650; }
+    .progress-track { height: 7px; margin: 12px 0 28px; overflow: hidden; border-radius: 9px; background: #eaf0e9; }
+    .progress-value { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease; }
+    .question-number { margin: 0 0 9px; color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+    .question-text { margin: 0 0 22px; font-size: clamp(18px, 3vw, 22px); font-weight: 700; line-height: 1.65; white-space: pre-wrap; }
+    .answer-hint { margin: -13px 0 17px; color: var(--muted); font-size: 13px; }
+    .choices { display: grid; gap: 10px; }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .choice:hover { border-color: #a7c3b9; }
+    .choice.selected { border-color: var(--green); background: var(--mint); }
+    .choice.correct { border-color: #74a88f; background: #edf7f0; }
+    .choice.incorrect { border-color: #dfa094; background: var(--coral-pale); }
+    .choice input { flex: 0 0 auto; margin: 5px 0 0; accent-color: var(--green); }
+    .choice-letter { flex: 0 0 auto; font-weight: 800; }
+    .choice-text { overflow-wrap: anywhere; }
+    .feedback { min-height: 28px; margin-top: 14px; font-weight: 750; }
+    .feedback.good { color: var(--green-dark); }
+    .feedback.bad { color: var(--coral); }
+    .quiz-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .score-panel { margin-top: 22px; padding: 18px; border-radius: 13px; background: var(--mint); }
+    .score-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .score-heading strong { font-size: 22px; }
+    .mistake-count { padding: 3px 10px; border-radius: 20px; background: #fff0ec; color: var(--coral); font-size: 13px; font-weight: 750; }
+    .score-panel > p { margin: 5px 0 0; color: var(--muted); }
+    .score-panel > .button { margin-top: 13px; }
+    .mistakes-list { display: grid; gap: 8px; margin-top: 16px; }
+    .mistake-item { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .mistake-item[open] { border-color: #e8c5bc; }
+    .mistake-item summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 13px 15px; cursor: pointer; list-style: none; }
+    .mistake-item summary::-webkit-details-marker { display: none; }
+    .mistake-number { color: var(--coral); font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .mistake-question { overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .mistake-toggle { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .mistake-item[open] .mistake-toggle { color: var(--green); }
+    .mistake-details { padding: 0 15px 14px; border-top: 1px solid var(--line); }
+    .mistake-details p { margin: 10px 0 0; font-size: 13px; }
+    .mistake-details p:first-child { margin-top: 12px; }
+    .mistake-details .button { margin-top: 12px; }
+
+    .all-list { display: grid; gap: 13px; margin-top: 24px; }
+    .all-question { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; break-inside: avoid; }
+    .all-q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .badge { padding: 3px 9px; border-radius: 20px; background: var(--mint); color: var(--green-dark); font-size: 12px; font-weight: 800; }
+    .all-q-number { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .all-question h3 { margin: 0 0 12px; font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+    .all-options { display: grid; gap: 5px; color: #465955; font-size: 14px; }
+    .all-options div { display: grid; grid-template-columns: 24px 1fr; gap: 4px; }
+    .all-options b { color: var(--ink); }
+    .answer-key { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--green-dark); font-size: 13px; font-weight: 750; }
+    .all-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .all-actions label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+    .all-actions input { accent-color: var(--green); }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+    footer { padding: 20px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 620px) {
+      main { width: min(100% - 24px, 920px); padding-top: 34px; }
+      .topbar { padding: 13px 16px; }
+      .top-note { display: none; }
+      .exam-picker { grid-template-columns: 1fr; }
+      .section-heading, .quiz-tools { align-items: flex-start; flex-direction: column; }
+      .tabs { overflow-x: auto; }
+      .tab { flex: 0 0 auto; padding-right: 11px; padding-left: 11px; }
+      .quiz-footer { align-items: stretch; }
+      .quiz-footer .button { flex: 1; }
+      .all-actions { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; font-size: 11pt; }
+      .topbar, .intro, .tabs, .all-actions, footer, .answer-key.hidden-answer { display: none !important; }
+      main { width: 100%; margin: 0; padding: 0; }
+      #allPanel { display: block !important; }
+      #quizPanel, #startPanel { display: none !important; }
+      .paper { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .section-heading { margin-bottom: 14px; }
+      .all-list { gap: 8px; }
+      .all-question { padding: 12px; border-color: #bbb; }
+      .all-question h3 { font-size: 12pt; }
+      .all-options { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">物</span><span>物流管理・練習室</span></div>
+    <div class="top-note">依據模考複習 PDF 整理・共 90 題</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">PRACTICE, REVIEW, REPEAT</p>
+      <h1>把每一題，練成你的實力。</h1>
+      <p class="subtitle">選擇模考開始作答，或一次瀏覽、列印兩份題庫。作答後會立即顯示答案與結果，複選題需完全答對才計分。</p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="練習模式">
+      <button class="tab" id="startTab" role="tab" aria-selected="true" aria-controls="startPanel">選擇模考</button>
+      <button class="tab" id="allTab" role="tab" aria-selected="false" aria-controls="allPanel">全部題目</button>
+    </nav>
+
+    <section class="panel active" id="startPanel" role="tabpanel" aria-labelledby="startTab">
+      <div class="paper">
+        <div class="section-heading">
+          <div>
+            <h2>選擇一份模考</h2>
+            <p>每份包含 40 題單選與 5 題複選，也可以一次挑戰全部題目。</p>
+          </div>
+        </div>
+        <div class="exam-picker">
+          <button class="exam-card" data-exam="1">
+            <span><strong>模考 1</strong><small>45 題・單選＋複選</small></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="exam-card" data-exam="2">
+            <span><strong>模考 2</strong><small>45 題・單選＋複選</small></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="exam-card full-exam" data-exam="all">
+            <span><strong>考全部題目</strong><small>90 題・模考 1＋模考 2</small></span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="quizPanel" role="tabpanel" aria-labelledby="startTab">
+      <div class="paper">
+        <div class="quiz-tools">
+          <div class="quiz-meta" id="quizMeta"></div>
+          <button class="button" id="backHome">← 回到模考選擇</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="作答進度" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-value" id="progressValue"></div>
+        </div>
+        <p class="question-number" id="questionNumber"></p>
+        <h2 class="question-text" id="questionText"></h2>
+        <p class="answer-hint" id="answerHint"></p>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div id="scorePanel"></div>
+        <div class="quiz-footer">
+          <button class="button" id="previousQuestion">← 上一題</button>
+          <button class="button primary" id="checkAnswer">確認答案</button>
+          <button class="button primary" id="nextQuestion">下一題 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="allPanel" role="tabpanel" aria-labelledby="allTab">
+      <div class="paper">
+        <div class="section-heading">
+          <div>
+            <h2>全部題目</h2>
+            <p id="allCount"></p>
+          </div>
+        </div>
+        <div class="all-actions">
+          <label><input id="showAnswers" type="checkbox" checked> 顯示正確答案</label>
+          <div class="button-row">
+            <button class="button" id="downloadQuestions">下載文字檔</button>
+            <button class="button primary" id="printQuestions">列印題庫</button>
+          </div>
+        </div>
+        <div class="all-list" id="allList"></div>
+      </div>
+    </section>
+  </main>
+  <footer>題目與答案依據「模考1複習.pdf」及「模考2複習.pdf」整理。</footer>
+  <script src="questions.js"></script>
+  <script>
+    (() => {
+      const allQuestions = window.QUESTION_BANK || [];
+      const startTab = document.getElementById("startTab");
+      const allTab = document.getElementById("allTab");
+      const startPanel = document.getElementById("startPanel");
+      const quizPanel = document.getElementById("quizPanel");
+      const allPanel = document.getElementById("allPanel");
+      const views = [startPanel, quizPanel, allPanel];
+      let questions = [];
+      let exam = 0;
+      let index = 0;
+      let answers = [];
+      let checked = [];
+
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const getLetters = (value) => [...value].sort();
+      const isCorrect = (selected, correct) => {
+        const left = getLetters(selected);
+        const right = getLetters(correct);
+        return left.length === right.length && left.every((letter, i) => letter === right[i]);
+      };
+
+      function showPanel(panel) {
+        views.forEach((view) => view.classList.toggle("active", view === panel));
+        const isAll = panel === allPanel;
+        startTab.setAttribute("aria-selected", String(!isAll));
+        allTab.setAttribute("aria-selected", String(isAll));
+        startTab.hidden = panel === quizPanel;
+        allTab.hidden = panel === quizPanel;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderQuiz() {
+        const question = questions[index];
+        const correct = checked[index];
+        const examName = exam === "all" ? "全部題目" : `模考 ${exam}`;
+        document.getElementById("quizMeta").textContent = `${examName}　・　第 ${index + 1} / ${questions.length} 題`;
+        document.getElementById("questionNumber").textContent = `QUESTION ${String(index + 1).padStart(2, "0")}　/　${question.type === "multi" ? "複選題" : "單選題"}`;
+        document.getElementById("questionText").textContent = question.question;
+        document.getElementById("answerHint").textContent = question.type === "multi" ? "可複選，請選出所有正確答案。" : "請選出一個最適合的答案。";
+        const choices = document.getElementById("choices");
+        choices.innerHTML = "";
+        Object.entries(question.options).forEach(([letter, text]) => {
+          const label = document.createElement("label");
+          const chosen = answers[index].includes(letter);
+          label.className = `choice${chosen ? " selected" : ""}`;
+          if (correct) {
+            if (question.answer.includes(letter)) label.classList.add("correct");
+            else if (chosen) label.classList.add("incorrect");
+          }
+          const input = document.createElement("input");
+          input.type = question.type === "multi" ? "checkbox" : "radio";
+          input.name = "answer";
+          input.value = letter;
+          input.checked = chosen;
+          input.disabled = Boolean(correct);
+          input.addEventListener("change", () => {
+            if (question.type === "multi") {
+              answers[index] = input.checked
+                ? [...answers[index], letter]
+                : answers[index].filter((item) => item !== letter);
+            } else {
+              answers[index] = [letter];
+            }
+            renderQuiz();
+          });
+          const letterNode = document.createElement("span");
+          letterNode.className = "choice-letter";
+          letterNode.textContent = `(${letter})`;
+          const textNode = document.createElement("span");
+          textNode.className = "choice-text";
+          textNode.textContent = text;
+          label.append(input, letterNode, textNode);
+          choices.append(label);
+        });
+        const feedback = document.getElementById("feedback");
+        feedback.className = "feedback";
+        if (correct) {
+          const right = isCorrect(answers[index], question.answer);
+          feedback.classList.add(right ? "good" : "bad");
+          feedback.textContent = right
+            ? "答對了！"
+            : `再記一下：正確答案是 ${[...question.answer].map((letter) => `(${letter})`).join(" ")}`;
+        } else {
+          feedback.textContent = "";
+        }
+        document.getElementById("previousQuestion").disabled = index === 0;
+        document.getElementById("checkAnswer").hidden = Boolean(correct);
+        document.getElementById("checkAnswer").disabled = answers[index].length === 0;
+        document.getElementById("nextQuestion").hidden = !correct || index === questions.length - 1;
+        document.getElementById("progressValue").style.width = `${((index + 1) / questions.length) * 100}%`;
+        document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(Math.round(((index + 1) / questions.length) * 100)));
+        const scorePanel = document.getElementById("scorePanel");
+        if (checked.every(Boolean)) {
+          const score = questions.reduce((total, item, i) => total + (isCorrect(answers[i], item.answer) ? 1 : 0), 0);
+          const mistakes = questions
+            .map((item, i) => ({ item, i }))
+            .filter(({ item, i }) => !isCorrect(answers[i], item.answer));
+          scorePanel.replaceChildren();
+          const summary = document.createElement("div");
+          summary.className = "score-panel";
+          const heading = document.createElement("div");
+          heading.className = "score-heading";
+          const title = document.createElement("strong");
+          title.textContent = `完成練習！ ${score} / ${questions.length} 題`;
+          heading.append(title);
+          if (mistakes.length) {
+            const count = document.createElement("span");
+            count.className = "mistake-count";
+            count.textContent = `答錯 ${mistakes.length} 題`;
+            heading.append(count);
+          }
+          const result = document.createElement("p");
+          result.textContent = `答對率 ${Math.round(score / questions.length * 100)}%。${mistakes.length ? "展開題目查看作答與正解，或從第一題開始複習。" : "太好了，全部答對！"}`;
+          summary.append(heading, result);
+          if (mistakes.length) {
+            const startReview = document.createElement("button");
+            startReview.className = "button primary";
+            startReview.type = "button";
+            startReview.textContent = "從第一題開始複習 →";
+            startReview.addEventListener("click", () => {
+              index = mistakes[0].i;
+              renderQuiz();
+              document.getElementById("questionNumber").scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+            summary.append(startReview);
+            const list = document.createElement("div");
+            list.className = "mistakes-list";
+            mistakes.forEach(({ item, i }) => {
+              const entry = document.createElement("details");
+              entry.className = "mistake-item";
+              const label = document.createElement("summary");
+              const number = document.createElement("span");
+              number.className = "mistake-number";
+              number.textContent = `第 ${i + 1} 題`;
+              const question = document.createElement("span");
+              question.className = "mistake-question";
+              question.textContent = item.question;
+              const toggle = document.createElement("span");
+              toggle.className = "mistake-toggle";
+              toggle.textContent = "查看答案　⌄";
+              entry.addEventListener("toggle", () => {
+                toggle.textContent = entry.open ? "收合　⌃" : "查看答案　⌄";
+              });
+              label.append(number, question, toggle);
+              const yourAnswer = document.createElement("p");
+              yourAnswer.textContent = `你的答案：${answers[i].map((letter) => `(${letter}) ${item.options[letter]}`).join("；")}`;
+              const correctAnswer = document.createElement("p");
+              correctAnswer.textContent = `正確答案：${[...item.answer].map((letter) => `(${letter}) ${item.options[letter]}`).join("；")}`;
+              const details = document.createElement("div");
+              details.className = "mistake-details";
+              const review = document.createElement("button");
+              review.className = "button";
+              review.type = "button";
+              review.textContent = "回到這題複習 →";
+              review.addEventListener("click", () => {
+                index = i;
+                renderQuiz();
+                document.getElementById("questionNumber").scrollIntoView({ behavior: "smooth", block: "center" });
+              });
+              details.append(yourAnswer, correctAnswer, review);
+              entry.append(label, details);
+              list.append(entry);
+            });
+            summary.append(list);
+          }
+          scorePanel.append(summary);
+        } else {
+          scorePanel.innerHTML = "";
+        }
+      }
+
+      document.querySelectorAll(".exam-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          exam = button.dataset.exam === "all" ? "all" : Number(button.dataset.exam);
+          questions = exam === "all"
+            ? allQuestions
+            : allQuestions.filter((question) => question.exam === exam);
+          index = 0;
+          answers = questions.map(() => []);
+          checked = questions.map(() => false);
+          if (questions.length !== (exam === "all" ? 90 : 45)) {
+            window.alert("題庫尚未載入，請確認 questions.js 與網頁放在同一個資料夾。");
+            return;
+          }
+          showPanel(quizPanel);
+          renderQuiz();
+        });
+      });
+
+      startTab.addEventListener("click", () => showPanel(startPanel));
+      allTab.addEventListener("click", () => showPanel(allPanel));
+      document.getElementById("backHome").addEventListener("click", () => showPanel(startPanel));
+      document.getElementById("previousQuestion").addEventListener("click", () => {
+        if (index > 0) { index -= 1; renderQuiz(); }
+      });
+      document.getElementById("nextQuestion").addEventListener("click", () => {
+        if (index < questions.length - 1) { index += 1; renderQuiz(); }
+      });
+      document.getElementById("checkAnswer").addEventListener("click", () => {
+        checked[index] = true;
+        renderQuiz();
+      });
+
+      function renderAllQuestions() {
+        const showAnswers = document.getElementById("showAnswers").checked;
+        const list = document.getElementById("allList");
+        document.getElementById("allCount").textContent = `模考 1、模考 2 共 ${allQuestions.length} 題，可切換答案顯示或列印。`;
+        list.innerHTML = allQuestions.map((question) => {
+          const options = Object.entries(question.options).map(([letter, text]) =>
+            `<div><b>(${escapeHtml(letter)})</b><span>${escapeHtml(text)}</span></div>`).join("");
+          const answer = showAnswers
+            ? `<div class="answer-key">正確答案：${[...question.answer].map((letter) => `(${escapeHtml(letter)})`).join(" ")}</div>`
+            : "";
+          return `<article class="all-question"><div class="all-q-head"><span class="badge">模考 ${question.exam}</span><span class="all-q-number">第 ${question.number} 題</span><span class="badge">${question.type === "multi" ? "複選" : "單選"}</span></div><h3>${escapeHtml(question.question)}</h3><div class="all-options">${options}</div>${answer}</article>`;
+        }).join("");
+      }
+
+      document.getElementById("showAnswers").addEventListener("change", renderAllQuestions);
+      document.getElementById("printQuestions").addEventListener("click", () => window.print());
+      document.getElementById("downloadQuestions").addEventListener("click", () => {
+        const lines = ["物流管理練習題庫", ""];
+        allQuestions.forEach((question) => {
+          lines.push(`【模考 ${question.exam}・第 ${question.number} 題・${question.type === "multi" ? "複選" : "單選"}】`);
+          lines.push(question.question);
+          Object.entries(question.options).forEach(([letter, text]) => lines.push(`(${letter}) ${text}`));
+          lines.push(`答案：${[...question.answer].map((letter) => `(${letter})`).join(" ")}`, "");
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "物流管理-全部練習題.txt";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      renderAllQuestions();
+    })();
+  </script>
+</body>
+</html>
